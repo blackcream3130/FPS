@@ -1,0 +1,35 @@
+# Unity 생성 파일
+/[Ll]ibrary/
+/[Tt]emp/
+/[Oo]bj/
+/[Bb]uild/
+/[Bb]uilds/
+/[Ll]ogs/
+/[Uu]ser[Ss]ettings/
+/[Mm]emoryCaptures/
+/[Rr]ecordings/
+
+# Unity 빌드 및 충돌 보고서
+*.apk
+*.aab
+*.unitypackage
+*.app/
+sysinfo.txt
+
+# Unity가 생성하는 IDE 프로젝트 및 로컬 캐시
+/.vs/
+/.idea/
+/.gradle/
+/*.csproj
+/*.sln
+/*.slnx
+/*.suo
+/*.user
+/*.userprefs
+/*.pidb
+/*.booproj
+/*.svd
+
+# 운영체제 생성 파일
+.DS_Store
+Thumbs.db
