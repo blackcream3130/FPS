@@ -42,4 +42,5 @@
 
 | 파일 | 역할 |
 |---|---|
+| [CamRotate.cs](Assets/Blackcream/Scripts/CamRotate.cs) | T01 테스트 씬 카메라의 마우스 회전과 커서 표시를 제어한다. |
 
