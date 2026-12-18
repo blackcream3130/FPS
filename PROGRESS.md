@@ -42,7 +42,7 @@
 
 | 파일 | 역할 |
 |---|---|
-| [CamRotate.cs](Assets/Blackcream/Scripts/CamRotate.cs) | T01 테스트 씬 카메라의 마우스 회전과 커서 표시를 제어한다. |
+| [CamRotate.cs](Assets/Blackcream/Scripts/CamRotate.cs) | 테스트 씬의 마우스 회전, 커서 표시와 우클릭 확대를 제어한다. |
 | [PlayerMove.cs](Assets/Blackcream/Scripts/PlayerMove.cs) | 테스트 플레이어의 수평 이동, 중력과 점프를 처리한다. |
 | [Bullet.cs](Assets/Blackcream/Scripts/Bullet.cs) | 총알의 초기 속도를 설정하고 충돌 지점의 폭발 효과와 탄환 제거를 처리한다. |
 | [PlayerFire.cs](Assets/Blackcream/Scripts/PlayerFire.cs) | 좌클릭으로 총알을 발사하고 발사한 플레이어와의 충돌을 제외한다. |

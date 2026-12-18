@@ -271,6 +271,9 @@ MonoBehaviour:
   m_Name:
   m_EditorClassIdentifier: Assembly-CSharp::CamRotate
   rotSpeed: 0.12
+  zoomFov: 20
+  zoomSensitivity: 0.3
+  zoomSmoothTime: 0.12
 --- !u!1 &410087039
 GameObject:
   m_ObjectHideFlags: 0
