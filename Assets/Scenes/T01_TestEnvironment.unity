@@ -776,6 +776,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::PlayerMove
   cameraTransform: {fileID: 330585546}
   moveSpeed: 5
+  gravity: -20
+  jumpPower: 10
 --- !u!1660057539 &9223372036854775807
 SceneRoots:
   m_ObjectHideFlags: 0
