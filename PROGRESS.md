@@ -46,5 +46,5 @@
 | [PlayerMove.cs](Assets/Blackcream/Scripts/PlayerMove.cs) | 테스트 플레이어의 수평 이동, 중력과 점프를 처리한다. |
 | [Bullet.cs](Assets/Blackcream/Scripts/Bullet.cs) | 총알의 초기 속도를 설정하고 충돌 지점의 폭발 효과와 탄환 제거를 처리한다. |
 | [PlayerFire.cs](Assets/Blackcream/Scripts/PlayerFire.cs) | 좌클릭으로 총알을 발사하고 발사한 플레이어와의 충돌을 제외한다. |
-| [Enemy.cs](Assets/Blackcream/Scripts/Enemy.cs) | 테스트 적의 상태를 정의하고 현재 상태를 Inspector에 표시한다. |
+| [Enemy.cs](Assets/Blackcream/Scripts/Enemy.cs) | 테스트 적의 상태와 대기, 추적, 공격 범위 진입을 처리한다. |
 
