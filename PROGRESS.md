@@ -50,4 +50,5 @@
 | [PlayerFire.cs](Assets/Blackcream/Scripts/PlayerFire.cs) | Raycast 사격과 피격음, G 키 물리 총알 발사를 처리한다. |
 | [Enemy.cs](Assets/Blackcream/Scripts/Enemy.cs) | 테스트 적의 대기, 추적, 공격, 피격과 제거를 처리한다. |
 | [PlayerHealth.cs](Assets/Blackcream/Scripts/PlayerHealth.cs) | 플레이어 체력, 화면 표시와 게임 종료 시 조작 잠금을 처리한다. |
+| [EnemyManager.cs](Assets/Blackcream/Scripts/EnemyManager.cs) | 생성 지점에서 무작위 간격으로 적 프리팹을 생성한다. |
 

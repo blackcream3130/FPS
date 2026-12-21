@@ -36,6 +36,11 @@ public sealed class Enemy : MonoBehaviour
     private void Awake()
     {
         characterController = GetComponent<CharacterController>();
+        if (target == null)
+        {
+            // 프리팹에서 생성된 적은 씬의 Player를 직접 찾는다.
+            target = GameObject.FindWithTag("Player")?.transform;
+        }
         targetHealth = target != null ? target.GetComponent<PlayerHealth>() : null;
     }
 
