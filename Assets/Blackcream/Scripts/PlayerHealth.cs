@@ -1,0 +1,63 @@
+using UnityEngine;
+using UnityEngine.Events;
+using UnityEngine.UI;
+
+public sealed class PlayerHealth : MonoBehaviour
+{
+    [SerializeField, Min(1)] private int maxHealth = 100;
+    [SerializeField] private Text healthText;
+    [SerializeField] private string healthFormat = "HP : {0}";
+    [SerializeField] private GameObject gameOverText;
+    [SerializeField] private Behaviour[] controlsToDisable = new Behaviour[0];
+    [SerializeField] private UnityEvent onDeath = new UnityEvent();
+
+    private int currentHealth;
+
+    public bool IsAlive => currentHealth > 0;
+
+    private void Awake()
+    {
+        currentHealth = maxHealth;
+        RefreshHealthText();
+        if (gameOverText != null)
+        {
+            gameOverText.SetActive(false);
+        }
+    }
+
+    public void TakeDamage(int damage)
+    {
+        if (!IsAlive || damage <= 0)
+        {
+            return;
+        }
+
+        currentHealth = Mathf.Max(0, currentHealth - damage);
+        RefreshHealthText();
+        if (IsAlive)
+        {
+            return;
+        }
+
+        // 체력이 0이 되는 순간에만 플레이어 조작과 조준점을 끈다.
+        foreach (Behaviour control in controlsToDisable)
+        {
+            if (control != null)
+            {
+                control.enabled = false;
+            }
+        }
+
+        if (gameOverText != null)
+        {
+            gameOverText.SetActive(true);
+        }
+
+        onDeath.Invoke();
+    }
+
+    private void RefreshHealthText()
+    {
+        healthText.text = string.Format(healthFormat, currentHealth, maxHealth);
+    }
+}

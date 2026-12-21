@@ -19,23 +19,29 @@ public sealed class Enemy : MonoBehaviour
     [SerializeField, Min(0f)] private float moveSpeed = 5f;
     [SerializeField] private float gravity = -20f;
     [SerializeField, Min(0f)] private float attackRange = 2f;
+    [SerializeField, Min(0.01f)] private float attackDelayTime = 1f;
+    [SerializeField, Min(1)] private int attackDamage = 10;
+    [SerializeField, Min(0.01f)] private float attackExitMargin = 0.5f;
     [SerializeField, Min(1)] private int hp = 100;
     [SerializeField] private float headHitHeight = 0.6f;
     [SerializeField, Min(0f)] private float damageDelayTime = 2f;
 
     private CharacterController characterController;
+    private PlayerHealth targetHealth;
     private float idleElapsedTime;
+    private float nextAttackTime;
     private float damageEndTime;
     private float verticalSpeed;
 
     private void Awake()
     {
         characterController = GetComponent<CharacterController>();
+        targetHealth = target != null ? target.GetComponent<PlayerHealth>() : null;
     }
 
     private void Update()
     {
-        if (currentState == EnemyState.Die)
+        if (currentState == EnemyState.Die || (targetHealth != null && !targetHealth.IsAlive))
         {
             return;
         }
@@ -60,6 +66,9 @@ public sealed class Enemy : MonoBehaviour
                 MoveToTarget(verticalMovement, deltaTime);
                 return;
 
+            case EnemyState.Attack:
+                UpdateAttack();
+                break;
 
             case EnemyState.Damage:
                 if (Time.time >= damageEndTime)
@@ -117,7 +126,33 @@ public sealed class Enemy : MonoBehaviour
         if ((target.position - transform.position).sqrMagnitude <= attackRangeSquared)
         {
             currentState = EnemyState.Attack;
+            Attack();
         }
     }
 
+    private void UpdateAttack()
+    {
+        // 공격 시작 거리보다 조금 더 멀어져야 다시 이동한다.
+        float exitRange = attackRange + attackExitMargin;
+        if (target == null || (target.position - transform.position).sqrMagnitude >= exitRange * exitRange)
+        {
+            currentState = EnemyState.Move;
+            return;
+        }
+
+        if (Time.time >= nextAttackTime)
+        {
+            Attack();
+        }
+    }
+
+    private void Attack()
+    {
+        Debug.Log("공격", this);
+        if (targetHealth != null)
+        {
+            targetHealth.TakeDamage(attackDamage);
+        }
+        nextAttackTime = Time.time + attackDelayTime;
+    }
 }

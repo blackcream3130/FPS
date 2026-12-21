@@ -48,5 +48,6 @@
 | [PlayerMove.cs](Assets/Blackcream/Scripts/PlayerMove.cs) | 테스트 플레이어의 수평 이동, 중력과 점프를 처리한다. |
 | [Bullet.cs](Assets/Blackcream/Scripts/Bullet.cs) | 물리 총알의 초기 속도, 충돌 피해, 폭발 효과와 제거를 처리한다. |
 | [PlayerFire.cs](Assets/Blackcream/Scripts/PlayerFire.cs) | Raycast 사격과 피격음, G 키 물리 총알 발사를 처리한다. |
-| [Enemy.cs](Assets/Blackcream/Scripts/Enemy.cs) | 테스트 적의 대기, 추적, 피격과 제거를 처리한다. |
+| [Enemy.cs](Assets/Blackcream/Scripts/Enemy.cs) | 테스트 적의 대기, 추적, 공격, 피격과 제거를 처리한다. |
+| [PlayerHealth.cs](Assets/Blackcream/Scripts/PlayerHealth.cs) | 플레이어 체력, 화면 표시와 게임 종료 시 조작 잠금을 처리한다. |
 
