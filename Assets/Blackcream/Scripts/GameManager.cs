@@ -12,15 +12,27 @@ public sealed class GameManager : MonoBehaviour
 
     [SerializeField] private GameState currentState = GameState.Ready;
     [SerializeField] private PlayerHealth playerHealth;
+    [SerializeField] private BoxCollider combatArea;
     [SerializeField, Min(1)] private int targetKill = 15;
     [SerializeField] private int killCount;
 
     public bool IsPlaying => currentState == GameState.Playing;
+    public bool IsFinished => currentState == GameState.Clear || currentState == GameState.Fail;
+    public bool WaitsForCombatEntry => combatArea != null;
 
     private void Start()
     {
         killCount = 0;
-        currentState = GameState.Playing;
+        currentState = WaitsForCombatEntry ? GameState.Ready : GameState.Playing;
+    }
+
+    private void Update()
+    {
+        // 플레이어 중심이 전투실에 들어오는 순간에 한 번만 전투를 시작한다.
+        if (currentState == GameState.Ready && combatArea.bounds.Contains(playerHealth.transform.position))
+        {
+            currentState = GameState.Playing;
+        }
     }
 
     public void RegisterKill()

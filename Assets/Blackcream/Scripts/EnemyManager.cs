@@ -11,7 +11,10 @@ public sealed class EnemyManager : MonoBehaviour
 
     private void Start()
     {
-        ScheduleNextSpawn();
+        if (!gameManager.WaitsForCombatEntry)
+        {
+            ScheduleNextSpawn();
+        }
     }
 
     private void Update()

@@ -14,6 +14,7 @@ public sealed class CamRotate : MonoBehaviour
     private float zoomVelocity;
     private float mx;
     private float my;
+    private bool lookPaused;
 
     public bool IsZooming { get; private set; }
 
@@ -45,6 +46,11 @@ public sealed class CamRotate : MonoBehaviour
 
     private void Update()
     {
+        if (lookPaused)
+        {
+            return;
+        }
+
         Mouse mouse = Mouse.current;
         bool cursorLocked = Cursor.lockState == CursorLockMode.Locked;
         IsZooming = cursorLocked && mouse != null && mouse.rightButton.isPressed;
@@ -71,6 +77,11 @@ public sealed class CamRotate : MonoBehaviour
         mx += delta.x;
         my = Mathf.Clamp(my - delta.y, -90f, 90f);
         transform.localRotation = Quaternion.Euler(my, mx, 0f);
+    }
+
+    public void SetLookPaused(bool paused)
+    {
+        lookPaused = paused;
     }
 
     private void UpdateFieldOfView(bool isZooming)
