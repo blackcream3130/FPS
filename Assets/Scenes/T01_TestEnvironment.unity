@@ -632,7 +632,7 @@ GameObject:
   - component: {fileID: 500305}
   - component: {fileID: 500306}
   - component: {fileID: 500307}
-  m_Layer: 0
+  m_Layer: 2
   m_Name: Player
   m_TagString: Player
   m_Icon: {fileID: 0}
@@ -797,6 +797,13 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::PlayerFire
   bulletPrefab: {fileID: 510006, guid: f88aa1b0f6434a57b7e962354ea59823, type: 3}
   firePosition: {fileID: 500311}
+  cameraAim: {fileID: 330585548}
+  impactPrefab: {fileID: 19800002, guid: 54dd9cb5740188a488b8baebbf19207c, type: 3}
+  enemyHitSound: {fileID: 8300000, guid: 455d4f4ac4b54dc88fc56008f4536600, type: 3}
+  rayRange: 500
+  impactLifetime: 2
+  normalDamage: 34
+  aimedDamage: 50
 --- !u!1 &500310
 GameObject:
   m_ObjectHideFlags: 0
@@ -962,6 +969,9 @@ MonoBehaviour:
   idleDealyTime: 2
   moveSpeed: 5
   attackRange: 2
+  hp: 100
+  headHitHeight: 0.6
+  damageDelayTime: 2
 --- !u!1660057539 &9223372036854775807
 SceneRoots:
   m_ObjectHideFlags: 0

@@ -16,7 +16,9 @@
 - 작업 문서: [작업 기록](work-logs/YYYY-MM-DD-NN-작업명.md)
 -->
 
-- 없음
+- 작업: T07 총알
+- 상태: 사용자 확인 대기
+- 작업 문서: [작업 기록](work-logs/2026-12-18-11-T07-총알.md)
 
 ## 작업 이력
 
@@ -44,7 +46,7 @@
 |---|---|
 | [CamRotate.cs](Assets/Blackcream/Scripts/CamRotate.cs) | 테스트 씬의 마우스 회전, 커서 표시와 우클릭 확대를 제어한다. |
 | [PlayerMove.cs](Assets/Blackcream/Scripts/PlayerMove.cs) | 테스트 플레이어의 수평 이동, 중력과 점프를 처리한다. |
-| [Bullet.cs](Assets/Blackcream/Scripts/Bullet.cs) | 총알의 초기 속도를 설정하고 충돌 지점의 폭발 효과와 탄환 제거를 처리한다. |
-| [PlayerFire.cs](Assets/Blackcream/Scripts/PlayerFire.cs) | 좌클릭으로 총알을 발사하고 발사한 플레이어와의 충돌을 제외한다. |
-| [Enemy.cs](Assets/Blackcream/Scripts/Enemy.cs) | 테스트 적의 상태와 대기, 추적, 공격 범위 진입을 처리한다. |
+| [Bullet.cs](Assets/Blackcream/Scripts/Bullet.cs) | 물리 총알의 초기 속도, 충돌 피해, 폭발 효과와 제거를 처리한다. |
+| [PlayerFire.cs](Assets/Blackcream/Scripts/PlayerFire.cs) | Raycast 사격과 피격음, G 키 물리 총알 발사를 처리한다. |
+| [Enemy.cs](Assets/Blackcream/Scripts/Enemy.cs) | 테스트 적의 대기, 추적, 피격과 제거를 처리한다. |
 

@@ -15,6 +15,8 @@ public sealed class CamRotate : MonoBehaviour
     private float mx;
     private float my;
 
+    public bool IsZooming { get; private set; }
+
     private void Awake()
     {
         viewCamera = GetComponent<Camera>();
@@ -36,6 +38,7 @@ public sealed class CamRotate : MonoBehaviour
     {
         viewCamera.fieldOfView = originalFov;
         zoomVelocity = 0f;
+        IsZooming = false;
         Cursor.lockState = CursorLockMode.None;
         Cursor.visible = true;
     }
@@ -44,8 +47,8 @@ public sealed class CamRotate : MonoBehaviour
     {
         Mouse mouse = Mouse.current;
         bool cursorLocked = Cursor.lockState == CursorLockMode.Locked;
-        bool isZooming = cursorLocked && mouse != null && mouse.rightButton.isPressed;
-        UpdateFieldOfView(isZooming);
+        IsZooming = cursorLocked && mouse != null && mouse.rightButton.isPressed;
+        UpdateFieldOfView(IsZooming);
 
         if (mouse == null)
         {
@@ -63,7 +66,7 @@ public sealed class CamRotate : MonoBehaviour
         }
 
         // 마우스 이동량은 프레임 동안 움직인 거리이므로 deltaTime을 곱하지 않는다.
-        float sensitivity = isZooming ? rotSpeed * zoomSensitivity : rotSpeed;
+        float sensitivity = IsZooming ? rotSpeed * zoomSensitivity : rotSpeed;
         Vector2 delta = mouse.delta.ReadValue() * sensitivity;
         mx += delta.x;
         my = Mathf.Clamp(my - delta.y, -90f, 90f);
