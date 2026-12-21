@@ -120,6 +120,7 @@ public sealed class ResearcherDialogue : MonoBehaviour
 
         lineIndex = -1;
         dialoguePanel.SetActive(false);
+        gameManager.ConfirmMission();
         // 다음 프레임에 조작을 복구해 마지막 대화 입력이 점프나 총알 발사로 이어지지 않게 한다.
     }
 

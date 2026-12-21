@@ -13,8 +13,11 @@ public sealed class GameManager : MonoBehaviour
     [SerializeField] private GameState currentState = GameState.Ready;
     [SerializeField] private PlayerHealth playerHealth;
     [SerializeField] private BoxCollider combatArea;
+    [SerializeField] private MissionDoor missionDoor;
     [SerializeField, Min(1)] private int targetKill = 15;
     [SerializeField] private int killCount;
+
+    private bool missionConfirmed;
 
     public bool IsPlaying => currentState == GameState.Playing;
     public bool IsFinished => currentState == GameState.Clear || currentState == GameState.Fail;
@@ -28,10 +31,26 @@ public sealed class GameManager : MonoBehaviour
 
     private void Update()
     {
-        // 플레이어 중심이 전투실에 들어오는 순간에 한 번만 전투를 시작한다.
-        if (currentState == GameState.Ready && combatArea.bounds.Contains(playerHealth.transform.position))
+        // 임무를 받은 플레이어가 전투실 경계를 넘으면 전투를 시작한다.
+        if (currentState == GameState.Ready &&
+            (missionDoor == null || missionConfirmed) &&
+            combatArea.bounds.Contains(playerHealth.transform.position))
         {
             currentState = GameState.Playing;
+        }
+    }
+
+    public void ConfirmMission()
+    {
+        if (currentState != GameState.Ready || missionConfirmed)
+        {
+            return;
+        }
+
+        missionConfirmed = true;
+        if (missionDoor != null)
+        {
+            missionDoor.Open();
         }
     }
 
