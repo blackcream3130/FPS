@@ -47,6 +47,11 @@ public sealed class PlayerHealth : MonoBehaviour
         onDeath.Invoke();
     }
 
+    public void SetHudFont(Font font)
+    {
+        healthText.font = font;
+    }
+
     public void FinishGame(bool isFailure)
     {
         // 게임이 끝나면 플레이어 조작과 조준점을 끈다.
