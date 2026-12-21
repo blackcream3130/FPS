@@ -17,6 +17,7 @@ public sealed class Enemy : MonoBehaviour
     [SerializeField] private Transform target;
     [SerializeField, Min(0f)] private float idleDealyTime = 2f;
     [SerializeField, Min(0f)] private float moveSpeed = 5f;
+    [SerializeField] private float gravity = -20f;
     [SerializeField, Min(0f)] private float attackRange = 2f;
     [SerializeField, Min(1)] private int hp = 100;
     [SerializeField] private float headHitHeight = 0.6f;
@@ -25,6 +26,7 @@ public sealed class Enemy : MonoBehaviour
     private CharacterController characterController;
     private float idleElapsedTime;
     private float damageEndTime;
+    private float verticalSpeed;
 
     private void Awake()
     {
@@ -33,6 +35,16 @@ public sealed class Enemy : MonoBehaviour
 
     private void Update()
     {
+        if (currentState == EnemyState.Die)
+        {
+            return;
+        }
+
+        float deltaTime = Time.deltaTime;
+        // 대기하거나 피격 중에도 바닥이 없으면 아래로 떨어진다.
+        verticalSpeed = characterController.isGrounded ? -2f : verticalSpeed + gravity * deltaTime;
+        Vector3 verticalMovement = Vector3.up * (verticalSpeed * deltaTime);
+
         switch (currentState)
         {
             case EnemyState.Idle:
@@ -45,8 +57,8 @@ public sealed class Enemy : MonoBehaviour
                 break;
 
             case EnemyState.Move:
-                MoveToTarget();
-                break;
+                MoveToTarget(verticalMovement, deltaTime);
+                return;
 
 
             case EnemyState.Damage:
@@ -57,6 +69,8 @@ public sealed class Enemy : MonoBehaviour
                 }
                 break;
         }
+
+        characterController.Move(verticalMovement);
     }
 
     public void TakeHit(int damage, Vector3 hitPoint)
@@ -82,10 +96,11 @@ public sealed class Enemy : MonoBehaviour
         damageEndTime = Time.time + damageDelayTime;
     }
 
-    private void MoveToTarget()
+    private void MoveToTarget(Vector3 movement, float deltaTime)
     {
         if (target == null)
         {
+            characterController.Move(movement);
             return;
         }
 
@@ -95,11 +110,11 @@ public sealed class Enemy : MonoBehaviour
         {
             // 목표가 점프해도 적의 이동 방향은 바닥과 평행하게 유지한다.
             Vector3 horizontalOffset = new Vector3(offset.x, 0f, offset.z);
-            characterController.Move(Vector3.ClampMagnitude(horizontalOffset, moveSpeed * Time.deltaTime));
-            offset = target.position - transform.position;
+            movement += Vector3.ClampMagnitude(horizontalOffset, moveSpeed * deltaTime);
         }
 
-        if (offset.sqrMagnitude <= attackRangeSquared)
+        characterController.Move(movement);
+        if ((target.position - transform.position).sqrMagnitude <= attackRangeSquared)
         {
             currentState = EnemyState.Attack;
         }

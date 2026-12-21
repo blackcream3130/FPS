@@ -968,6 +968,7 @@ MonoBehaviour:
   target: {fileID: 500301}
   idleDealyTime: 2
   moveSpeed: 5
+  gravity: -20
   attackRange: 2
   hp: 100
   headHitHeight: 0.6
