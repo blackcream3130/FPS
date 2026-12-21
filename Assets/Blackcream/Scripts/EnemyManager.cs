@@ -3,7 +3,7 @@ using UnityEngine;
 public sealed class EnemyManager : MonoBehaviour
 {
     [SerializeField] private Enemy enemyPrefab;
-    [SerializeField] private PlayerHealth playerHealth;
+    [SerializeField] private GameManager gameManager;
     [SerializeField, Min(0.1f)] private float MIN_TIME = 1f;
     [SerializeField, Min(0.1f)] private float MAX_TIME = 4f;
 
@@ -16,12 +16,13 @@ public sealed class EnemyManager : MonoBehaviour
 
     private void Update()
     {
-        if (Time.time < nextSpawnTime || (playerHealth != null && !playerHealth.IsAlive))
+        if (!gameManager.IsPlaying || Time.time < nextSpawnTime)
         {
             return;
         }
 
-        Instantiate(enemyPrefab, transform.position, transform.rotation);
+        Enemy enemy = Instantiate(enemyPrefab, transform.position, transform.rotation);
+        enemy.SetGameManager(gameManager);
         ScheduleNextSpawn();
     }
 

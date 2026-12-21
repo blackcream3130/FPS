@@ -8,6 +8,7 @@ public sealed class PlayerHealth : MonoBehaviour
     [SerializeField] private Text healthText;
     [SerializeField] private string healthFormat = "HP : {0}";
     [SerializeField] private GameObject gameOverText;
+    [SerializeField] private GameObject gameClearText;
     [SerializeField] private Behaviour[] controlsToDisable = new Behaviour[0];
     [SerializeField] private UnityEvent onDeath = new UnityEvent();
 
@@ -22,6 +23,10 @@ public sealed class PlayerHealth : MonoBehaviour
         if (gameOverText != null)
         {
             gameOverText.SetActive(false);
+        }
+        if (gameClearText != null)
+        {
+            gameClearText.SetActive(false);
         }
     }
 
@@ -39,7 +44,12 @@ public sealed class PlayerHealth : MonoBehaviour
             return;
         }
 
-        // 체력이 0이 되는 순간에만 플레이어 조작과 조준점을 끈다.
+        onDeath.Invoke();
+    }
+
+    public void FinishGame(bool isFailure)
+    {
+        // 게임이 끝나면 플레이어 조작과 조준점을 끈다.
         foreach (Behaviour control in controlsToDisable)
         {
             if (control != null)
@@ -50,10 +60,12 @@ public sealed class PlayerHealth : MonoBehaviour
 
         if (gameOverText != null)
         {
-            gameOverText.SetActive(true);
+            gameOverText.SetActive(isFailure);
         }
-
-        onDeath.Invoke();
+        if (gameClearText != null)
+        {
+            gameClearText.SetActive(!isFailure);
+        }
     }
 
     private void RefreshHealthText()

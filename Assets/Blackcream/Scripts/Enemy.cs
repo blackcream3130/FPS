@@ -28,6 +28,7 @@ public sealed class Enemy : MonoBehaviour
 
     private CharacterController characterController;
     private PlayerHealth targetHealth;
+    private GameManager gameManager;
     private float idleElapsedTime;
     private float nextAttackTime;
     private float damageEndTime;
@@ -46,7 +47,8 @@ public sealed class Enemy : MonoBehaviour
 
     private void Update()
     {
-        if (currentState == EnemyState.Die || (targetHealth != null && !targetHealth.IsAlive))
+        if (currentState == EnemyState.Die || (gameManager != null && !gameManager.IsPlaying)
+            || (targetHealth != null && !targetHealth.IsAlive))
         {
             return;
         }
@@ -87,9 +89,14 @@ public sealed class Enemy : MonoBehaviour
         characterController.Move(verticalMovement);
     }
 
+    public void SetGameManager(GameManager manager)
+    {
+        gameManager = manager;
+    }
+
     public void TakeHit(int damage, Vector3 hitPoint)
     {
-        if (currentState == EnemyState.Die)
+        if (currentState == EnemyState.Die || (gameManager != null && !gameManager.IsPlaying))
         {
             return;
         }
@@ -101,6 +108,7 @@ public sealed class Enemy : MonoBehaviour
         {
             currentState = EnemyState.Die;
             characterController.enabled = false;
+            gameManager?.RegisterKill();
             Destroy(gameObject);
             return;
         }

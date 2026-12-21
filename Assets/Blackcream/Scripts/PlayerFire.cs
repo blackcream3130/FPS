@@ -38,7 +38,7 @@ public sealed class PlayerFire : MonoBehaviour
             FireRay(damage);
         }
 
-        if (projectileAction.WasPressedThisFrame())
+        if (isActiveAndEnabled && projectileAction.WasPressedThisFrame())
         {
             FireProjectile(damage);
         }
