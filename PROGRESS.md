@@ -51,6 +51,7 @@
 | [CamRotate.cs](Assets/Blackcream/Scripts/CamRotate.cs) | 테스트 씬의 마우스 회전, 커서 표시와 우클릭 확대를 제어한다. |
 | [ResearcherDialogue.cs](Assets/Blackcream/Scripts/ResearcherDialogue.cs) | 연구원 대화 안내, 대사 표시와 대화 중의 조작 정지를 처리한다. |
 | [MissionDoor.cs](Assets/Blackcream/Scripts/MissionDoor.cs) | 문과 충돌체를 위로 움직여 전투실 통로를 연다. |
+| [MissionResultScreen.cs](Assets/Blackcream/Scripts/MissionResultScreen.cs) | 임무 결과와 연구원 대사를 표시하고 다시 시작과 종료 입력을 처리한다. |
 | [PlayerMove.cs](Assets/Blackcream/Scripts/PlayerMove.cs) | 테스트 플레이어의 수평 이동, 중력과 점프를 처리한다. |
 | [Bullet.cs](Assets/Blackcream/Scripts/Bullet.cs) | 물리 총알의 초기 속도, 충돌 피해, 폭발 효과와 제거를 처리한다. |
 | [PlayerFire.cs](Assets/Blackcream/Scripts/PlayerFire.cs) | Raycast 사격과 피격음, G 키 물리 총알 발사를 처리한다. |

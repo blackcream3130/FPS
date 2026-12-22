@@ -18,6 +18,7 @@ public sealed class GameManager : MonoBehaviour
     [SerializeField, Min(1)] private int targetKill = 15;
     [SerializeField] private int killCount;
     [SerializeField] private Text killCountText;
+    [SerializeField] private MissionResultScreen resultScreen;
 
     private bool missionConfirmed;
     private int displayedTargetKill;
@@ -136,6 +137,8 @@ public sealed class GameManager : MonoBehaviour
         }
 
         currentState = result;
-        playerHealth.FinishGame(result == GameState.Fail);
+        bool isFailure = result == GameState.Fail;
+        playerHealth.FinishGame(isFailure);
+        resultScreen?.Show(isFailure);
     }
 }

@@ -31,6 +31,8 @@ public sealed class ResearcherDialogue : MonoBehaviour
     private bool wasMoveEnabled;
     private bool wasFireEnabled;
 
+    public Font DialogueFont => lineText.font;
+
     private void Start()
     {
         researcherCollider = GetComponent<CapsuleCollider>();
