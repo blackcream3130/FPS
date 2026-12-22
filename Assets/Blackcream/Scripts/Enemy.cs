@@ -162,7 +162,16 @@ public sealed class Enemy : MonoBehaviour
             movement += Vector3.ClampMagnitude(horizontalOffset, moveSpeed * deltaTime);
         }
 
+        Vector3 previousPosition = transform.position;
         characterController.Move(movement);
+
+        // 벽에 닿으면 이동 요청 방향과 실제로 미끄러진 방향이 달라질 수 있다.
+        Vector3 horizontalDirection = Vector3.ProjectOnPlane(transform.position - previousPosition, Vector3.up).normalized;
+        if (horizontalDirection != Vector3.zero)
+        {
+            transform.rotation = Quaternion.LookRotation(horizontalDirection, Vector3.up);
+        }
+
         if ((target.position - transform.position).sqrMagnitude <= attackRangeSquared)
         {
             currentState = EnemyState.Attack;
