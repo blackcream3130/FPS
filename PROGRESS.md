@@ -49,6 +49,7 @@
 | 파일 | 역할 |
 |---|---|
 | [CamRotate.cs](Assets/Blackcream/Scripts/CamRotate.cs) | 테스트 씬의 마우스 회전, 커서 표시와 우클릭 확대를 제어한다. |
+| [GunRecoil.cs](Assets/Blackcream/Scripts/GunRecoil.cs) | 1인칭 총의 화면 배치와 발사 반동을 처리한다. |
 | [ResearcherDialogue.cs](Assets/Blackcream/Scripts/ResearcherDialogue.cs) | 연구원 대화 안내, 대사 표시와 대화 중의 조작 정지를 처리한다. |
 | [MissionDoor.cs](Assets/Blackcream/Scripts/MissionDoor.cs) | 문과 충돌체를 위로 움직여 전투실 통로를 연다. |
 | [MissionResultScreen.cs](Assets/Blackcream/Scripts/MissionResultScreen.cs) | 임무 결과와 연구원 대사를 표시하고 다시 시작과 종료 입력을 처리한다. |

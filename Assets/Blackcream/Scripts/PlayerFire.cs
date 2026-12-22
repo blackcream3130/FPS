@@ -7,6 +7,7 @@ public sealed class PlayerFire : MonoBehaviour
     [SerializeField] private Bullet bulletPrefab;
     [SerializeField] private Transform firePosition;
     [SerializeField] private CamRotate cameraAim;
+    [SerializeField] private GunRecoil gunRecoil;
     [SerializeField] private ParticleSystem impactPrefab;
     [SerializeField] private AudioClip enemyHitSound;
     [SerializeField, Range(0.1f, 500f)] private float rayRange = 500f;
@@ -35,7 +36,8 @@ public sealed class PlayerFire : MonoBehaviour
     private void LateUpdate()
     {
         int damage = cameraAim != null && cameraAim.IsZooming ? aimedDamage : normalDamage;
-        if (rayAction.WasPressedThisFrame())
+        bool firedRay = rayAction.WasPressedThisFrame();
+        if (firedRay)
         {
             FireRay(damage);
         }
@@ -43,6 +45,12 @@ public sealed class PlayerFire : MonoBehaviour
         if (isActiveAndEnabled && projectileAction.WasPressedThisFrame())
         {
             FireProjectile();
+        }
+
+        if (firedRay && isActiveAndEnabled)
+        {
+            gunRecoil?.Play();
+            cameraAim?.PlayShotRecoil();
         }
     }
 

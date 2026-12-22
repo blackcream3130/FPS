@@ -8,6 +8,8 @@ public sealed class CamRotate : MonoBehaviour
     [SerializeField, Range(1f, 179f)] private float zoomFov = 20f;
     [SerializeField, Range(0f, 1f)] private float zoomSensitivity = 0.3f;
     [SerializeField, Min(0.01f)] private float zoomSmoothTime = 0.12f;
+    [SerializeField, Min(0f)] private float shotRecoilAngle = 0.9f;
+    [SerializeField, Min(0.01f)] private float shotRecoilDuration = 0.14f;
 
     private Camera viewCamera;
     private float originalFov;
@@ -15,6 +17,7 @@ public sealed class CamRotate : MonoBehaviour
     private float mx;
     private float my;
     private bool lookPaused;
+    private float shotRecoilTime;
 
     public bool IsZooming { get; private set; }
 
@@ -37,6 +40,7 @@ public sealed class CamRotate : MonoBehaviour
 
     private void OnDisable()
     {
+        ClearShotRecoil();
         viewCamera.fieldOfView = originalFov;
         zoomVelocity = 0f;
         IsZooming = false;
@@ -56,32 +60,52 @@ public sealed class CamRotate : MonoBehaviour
         IsZooming = cursorLocked && mouse != null && mouse.rightButton.isPressed;
         UpdateFieldOfView(IsZooming);
 
-        if (mouse == null)
+        if (mouse != null && cursorLocked)
         {
-            return;
+            // 마우스 이동량은 프레임 동안 움직인 거리이므로 deltaTime을 곱하지 않는다.
+            float sensitivity = IsZooming ? rotSpeed * zoomSensitivity : rotSpeed;
+            Vector2 delta = mouse.delta.ReadValue() * sensitivity;
+            mx += delta.x;
+            my = Mathf.Clamp(my - delta.y, -90f, 90f);
+        }
+        else if (mouse != null && mouse.leftButton.wasPressedThisFrame)
+        {
+            LockCursor();
         }
 
-        if (!cursorLocked)
-        {
-            if (mouse.leftButton.wasPressedThisFrame)
-            {
-                LockCursor();
-            }
+        ApplyLookRotation();
+        shotRecoilTime = Mathf.Max(0f, shotRecoilTime - Time.deltaTime);
+    }
 
-            return;
-        }
-
-        // 마우스 이동량은 프레임 동안 움직인 거리이므로 deltaTime을 곱하지 않는다.
-        float sensitivity = IsZooming ? rotSpeed * zoomSensitivity : rotSpeed;
-        Vector2 delta = mouse.delta.ReadValue() * sensitivity;
-        mx += delta.x;
-        my = Mathf.Clamp(my - delta.y, -90f, 90f);
-        transform.localRotation = Quaternion.Euler(my, mx, 0f);
+    public void PlayShotRecoil()
+    {
+        shotRecoilTime = shotRecoilDuration;
+        ApplyLookRotation();
     }
 
     public void SetLookPaused(bool paused)
     {
         lookPaused = paused;
+        if (paused)
+        {
+            ClearShotRecoil();
+        }
+    }
+
+    private void ClearShotRecoil()
+    {
+        shotRecoilTime = 0f;
+        ApplyLookRotation();
+    }
+
+    private void ApplyLookRotation()
+    {
+        // 반동은 화면 각도에만 더하고 마우스로 누적한 mx, my에는 저장하지 않는다.
+        float remaining = shotRecoilTime / shotRecoilDuration;
+        float recoil = shotRecoilAngle * remaining * remaining *
+            Mathf.Cos((1f - remaining) * Mathf.PI * 1.5f);
+        float pitch = Mathf.Clamp(my - recoil, -90f, 90f);
+        transform.localRotation = Quaternion.Euler(pitch, mx, 0f);
     }
 
     private void UpdateFieldOfView(bool isZooming)
