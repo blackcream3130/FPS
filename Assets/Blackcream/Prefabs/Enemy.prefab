@@ -83,6 +83,8 @@ MonoBehaviour:
   hp: 100
   headHitHeight: 0.6
   damageDelayTime: 2
+  attackAnimation: {fileID: -203655887218126122, guid: e2f16569028591b499321a319c0c1a3d, type: 3}
+  deathAnimation: {fileID: -203655887218126122, guid: 9abda472d3d33384883498d7562c4199, type: 3}
 --- !u!1001 &7431581810642815225
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -162,6 +164,18 @@ PrefabInstance:
     - target: {fileID: 919132149155446097, guid: f3deeab3878c4f640b18ae9797475c8a, type: 3}
       propertyPath: m_Name
       value: X Bot
+      objectReference: {fileID: 0}
+    - target: {fileID: 5866666021909216657, guid: f3deeab3878c4f640b18ae9797475c8a, type: 3}
+      propertyPath: m_Controller
+      value:
+      objectReference: {fileID: 9100000, guid: d1d7cfa3c29f7914991f9a61c7d6dc4f, type: 2}
+    - target: {fileID: 5866666021909216657, guid: f3deeab3878c4f640b18ae9797475c8a, type: 3}
+      propertyPath: m_CullingMode
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5866666021909216657, guid: f3deeab3878c4f640b18ae9797475c8a, type: 3}
+      propertyPath: m_ApplyRootMotion
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 6000407479487422213, guid: f3deeab3878c4f640b18ae9797475c8a, type: 3}
       propertyPath: m_LocalRotation.w

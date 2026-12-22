@@ -12,6 +12,17 @@ public sealed class Enemy : MonoBehaviour
         Die
     }
 
+    private static readonly int[] animationStates =
+    {
+        Animator.StringToHash("Base Layer.Idle"),
+        Animator.StringToHash("Base Layer.Move"),
+        Animator.StringToHash("Base Layer.Attack"),
+        Animator.StringToHash("Base Layer.Damage"),
+        Animator.StringToHash("Base Layer.Die")
+    };
+    private static readonly int attackRate = Animator.StringToHash("AttackRate");
+    private static readonly int damageRate = Animator.StringToHash("DamageRate");
+
     // 기본값은 Idle(0)이며 현재 상태를 Inspector에서 확인할 수 있다.
     [SerializeField] private EnemyState currentState;
     [SerializeField] private Transform target;
@@ -25,8 +36,11 @@ public sealed class Enemy : MonoBehaviour
     [SerializeField, Min(1)] private int hp = 100;
     [SerializeField] private float headHitHeight = 0.6f;
     [SerializeField, Min(0f)] private float damageDelayTime = 2f;
+    [SerializeField] private AnimationClip attackAnimation;
+    [SerializeField] private AnimationClip deathAnimation;
 
     private CharacterController characterController;
+    private Animator animator;
     private PlayerHealth targetHealth;
     private GameManager gameManager;
     private float idleElapsedTime;
@@ -37,6 +51,7 @@ public sealed class Enemy : MonoBehaviour
     private void Awake()
     {
         characterController = GetComponent<CharacterController>();
+        animator = GetComponentInChildren<Animator>();
         if (target == null)
         {
             // 프리팹에서 생성된 적은 씬의 Player를 직접 찾는다.
@@ -45,10 +60,27 @@ public sealed class Enemy : MonoBehaviour
         targetHealth = target != null ? target.GetComponent<PlayerHealth>() : null;
     }
 
+    private void Start()
+    {
+        if (animator != null)
+        {
+            animator.Play(animationStates[(int)currentState], 0, 0f);
+        }
+    }
+
     private void Update()
     {
-        if (currentState == EnemyState.Die || (gameManager != null && !gameManager.IsPlaying)
-            || (targetHealth != null && !targetHealth.IsAlive))
+        if ((gameManager != null && gameManager.IsFinished) || (targetHealth != null && !targetHealth.IsAlive))
+        {
+            if (animator != null)
+            {
+                animator.speed = 0f;
+            }
+
+            return;
+        }
+
+        if (currentState == EnemyState.Die || (gameManager != null && !gameManager.IsPlaying))
         {
             return;
         }
@@ -65,7 +97,7 @@ public sealed class Enemy : MonoBehaviour
                 if (idleElapsedTime >= idleDealyTime)
                 {
                     idleElapsedTime = 0f;
-                    currentState = EnemyState.Move;
+                    SetState(EnemyState.Move);
                 }
                 break;
 
@@ -81,7 +113,7 @@ public sealed class Enemy : MonoBehaviour
                 if (Time.time >= damageEndTime)
                 {
                     idleElapsedTime = 0f;
-                    currentState = EnemyState.Idle;
+                    SetState(EnemyState.Idle);
                 }
                 break;
         }
@@ -133,16 +165,46 @@ public sealed class Enemy : MonoBehaviour
         hp = Mathf.Max(0, hp - damage);
         if (hp == 0)
         {
-            currentState = EnemyState.Die;
+            SetState(EnemyState.Die);
             characterController.enabled = false;
             gameManager?.RegisterKill();
-            Destroy(gameObject);
+            Destroy(gameObject, animator != null && deathAnimation != null ? deathAnimation.length : 0f);
             return;
         }
 
         // 피격 중에 다시 맞으면 마지막 명중 시점부터 대기 시간을 센다.
-        currentState = EnemyState.Damage;
+        SetCombatAnimationRate(damageRate, damageDelayTime);
+        SetState(EnemyState.Damage);
         damageEndTime = Time.time + damageDelayTime;
+    }
+
+    private void SetState(EnemyState state)
+    {
+        bool restart = currentState == state || state == EnemyState.Die;
+        currentState = state;
+        if (animator == null)
+        {
+            return;
+        }
+
+        int animationState = animationStates[(int)state];
+        if (restart)
+        {
+            animator.Play(animationState, 0, 0f);
+        }
+        else
+        {
+            animator.CrossFadeInFixedTime(animationState, 0.08f, 0, 0f);
+        }
+    }
+
+    private void SetCombatAnimationRate(int parameter, float duration)
+    {
+        // 공격 간격과 피격 대기 시간 안에 지정된 동작을 한 번씩 보여 준다.
+        if (animator != null && attackAnimation != null)
+        {
+            animator.SetFloat(parameter, attackAnimation.length / Mathf.Max(0.01f, duration));
+        }
     }
 
     private void MoveToTarget(Vector3 movement, float deltaTime)
@@ -174,7 +236,6 @@ public sealed class Enemy : MonoBehaviour
 
         if ((target.position - transform.position).sqrMagnitude <= attackRangeSquared)
         {
-            currentState = EnemyState.Attack;
             Attack();
         }
     }
@@ -185,7 +246,7 @@ public sealed class Enemy : MonoBehaviour
         float exitRange = attackRange + attackExitMargin;
         if (target == null || (target.position - transform.position).sqrMagnitude >= exitRange * exitRange)
         {
-            currentState = EnemyState.Move;
+            SetState(EnemyState.Move);
             return;
         }
 
@@ -197,6 +258,8 @@ public sealed class Enemy : MonoBehaviour
 
     private void Attack()
     {
+        SetCombatAnimationRate(attackRate, attackDelayTime);
+        SetState(EnemyState.Attack);
         Debug.Log("공격", this);
         if (targetHealth != null)
         {
