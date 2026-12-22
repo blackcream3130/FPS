@@ -82,8 +82,9 @@ MonoBehaviour:
   attackExitMargin: 0.5
   hp: 100
   headHitHeight: 0.6
-  damageDelayTime: 2
+  damageDelayTime: 0.5
   attackAnimation: {fileID: -203655887218126122, guid: e2f16569028591b499321a319c0c1a3d, type: 3}
+  damageAnimation: {fileID: 4061839508520268033, guid: e2f16569028591b499321a319c0c1a3d, type: 3}
   deathAnimation: {fileID: -203655887218126122, guid: 9abda472d3d33384883498d7562c4199, type: 3}
 --- !u!1001 &7431581810642815225
 PrefabInstance:

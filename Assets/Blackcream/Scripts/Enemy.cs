@@ -35,8 +35,9 @@ public sealed class Enemy : MonoBehaviour
     [SerializeField, Min(0.01f)] private float attackExitMargin = 0.5f;
     [SerializeField, Min(1)] private int hp = 100;
     [SerializeField] private float headHitHeight = 0.6f;
-    [SerializeField, Min(0f)] private float damageDelayTime = 2f;
+    [SerializeField, Min(0f)] private float damageDelayTime = 0.5f;
     [SerializeField] private AnimationClip attackAnimation;
+    [SerializeField] private AnimationClip damageAnimation;
     [SerializeField] private AnimationClip deathAnimation;
 
     private CharacterController characterController;
@@ -47,6 +48,8 @@ public sealed class Enemy : MonoBehaviour
     private float nextAttackTime;
     private float damageEndTime;
     private float verticalSpeed;
+    private bool damageReactionPending;
+    private Vector3 pendingKnockback;
 
     private void Awake()
     {
@@ -156,31 +159,58 @@ public sealed class Enemy : MonoBehaviour
             return;
         }
 
-        if (knockback != Vector3.zero)
-        {
-            // 벽이나 장애물을 뚫지 않도록 기존 충돌 이동을 사용한다.
-            characterController.Move(knockback);
-        }
-
         hp = Mathf.Max(0, hp - damage);
         if (hp == 0)
         {
+            ApplyKnockback(knockback);
             SetState(EnemyState.Die);
             characterController.enabled = false;
+            if (animator != null)
+            {
+                // 마지막 적이 쓰러져 결과 화면이 떠도 사망 상태를 먼저 반영한다.
+                animator.Update(0f);
+            }
+
             gameManager?.RegisterKill();
             Destroy(gameObject, animator != null && deathAnimation != null ? deathAnimation.length : 0f);
             return;
         }
 
+        pendingKnockback += knockback;
+        if (IsAttackLocked())
+        {
+            // 체력은 즉시 깎고 피격 자세와 넉백은 공격이 끝난 뒤 적용한다.
+            damageReactionPending = true;
+            return;
+        }
+
+        StartDamageReaction();
+    }
+
+    private void StartDamageReaction()
+    {
+        ApplyKnockback(pendingKnockback);
+        pendingKnockback = Vector3.zero;
+        damageReactionPending = false;
+
         // 피격 중에 다시 맞으면 마지막 명중 시점부터 대기 시간을 센다.
-        SetCombatAnimationRate(damageRate, damageDelayTime);
+        SetCombatAnimationRate(damageRate, damageAnimation, damageDelayTime);
         SetState(EnemyState.Damage);
         damageEndTime = Time.time + damageDelayTime;
     }
 
+    private void ApplyKnockback(Vector3 knockback)
+    {
+        if (knockback != Vector3.zero)
+        {
+            // 벽이나 장애물을 뚫지 않도록 기존 충돌 이동을 사용한다.
+            characterController.Move(knockback);
+        }
+    }
+
     private void SetState(EnemyState state)
     {
-        bool restart = currentState == state || state == EnemyState.Die;
+        bool playImmediately = currentState == state || state == EnemyState.Attack || state == EnemyState.Die;
         currentState = state;
         if (animator == null)
         {
@@ -188,7 +218,7 @@ public sealed class Enemy : MonoBehaviour
         }
 
         int animationState = animationStates[(int)state];
-        if (restart)
+        if (playImmediately)
         {
             animator.Play(animationState, 0, 0f);
         }
@@ -198,13 +228,34 @@ public sealed class Enemy : MonoBehaviour
         }
     }
 
-    private void SetCombatAnimationRate(int parameter, float duration)
+    private void SetCombatAnimationRate(int parameter, AnimationClip clip, float duration)
     {
         // 공격 간격과 피격 대기 시간 안에 지정된 동작을 한 번씩 보여 준다.
-        if (animator != null && attackAnimation != null)
+        if (animator != null && clip != null)
         {
-            animator.SetFloat(parameter, attackAnimation.length / Mathf.Max(0.01f, duration));
+            animator.SetFloat(parameter, clip.length / Mathf.Max(0.01f, duration));
         }
+    }
+
+    private bool IsAttackLocked()
+    {
+        if (currentState != EnemyState.Attack)
+        {
+            return false;
+        }
+
+        if (Time.time < nextAttackTime)
+        {
+            return true;
+        }
+
+        if (animator == null || attackAnimation == null)
+        {
+            return false;
+        }
+
+        AnimatorStateInfo motion = animator.GetCurrentAnimatorStateInfo(0);
+        return motion.fullPathHash == animationStates[(int)EnemyState.Attack] && motion.normalizedTime < 1f;
     }
 
     private void MoveToTarget(Vector3 movement, float deltaTime)
@@ -242,6 +293,17 @@ public sealed class Enemy : MonoBehaviour
 
     private void UpdateAttack()
     {
+        if (IsAttackLocked())
+        {
+            return;
+        }
+
+        if (damageReactionPending)
+        {
+            StartDamageReaction();
+            return;
+        }
+
         // 공격 시작 거리보다 조금 더 멀어져야 다시 이동한다.
         float exitRange = attackRange + attackExitMargin;
         if (target == null || (target.position - transform.position).sqrMagnitude >= exitRange * exitRange)
@@ -250,21 +312,18 @@ public sealed class Enemy : MonoBehaviour
             return;
         }
 
-        if (Time.time >= nextAttackTime)
-        {
-            Attack();
-        }
+        Attack();
     }
 
     private void Attack()
     {
-        SetCombatAnimationRate(attackRate, attackDelayTime);
+        SetCombatAnimationRate(attackRate, attackAnimation, attackDelayTime);
         SetState(EnemyState.Attack);
+        nextAttackTime = Time.time + attackDelayTime;
         Debug.Log("공격", this);
         if (targetHealth != null)
         {
             targetHealth.TakeDamage(attackDamage);
         }
-        nextAttackTime = Time.time + attackDelayTime;
     }
 }
