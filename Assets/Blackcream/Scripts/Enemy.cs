@@ -1,4 +1,5 @@
 using UnityEngine;
+using UnityEngine.Serialization;
 
 [RequireComponent(typeof(CharacterController))]
 public sealed class Enemy : MonoBehaviour
@@ -26,7 +27,8 @@ public sealed class Enemy : MonoBehaviour
     // 기본값은 Idle(0)이며 현재 상태를 Inspector에서 확인할 수 있다.
     [SerializeField] private EnemyState currentState;
     [SerializeField] private Transform target;
-    [SerializeField, Min(0f)] private float idleDealyTime = 2f;
+    [FormerlySerializedAs("idleDealyTime")]
+    [SerializeField, Min(0f)] private float spawnDelayTime = 2f;
     [SerializeField, Min(0f)] private float moveSpeed = 5f;
     [SerializeField] private float gravity = -20f;
     [SerializeField, Min(0f)] private float attackRange = 2f;
@@ -46,7 +48,7 @@ public sealed class Enemy : MonoBehaviour
     private Animator animator;
     private PlayerHealth targetHealth;
     private GameManager gameManager;
-    private float idleElapsedTime;
+    private float spawnWaitEndTime;
     private float nextAttackTime;
     private float attackImpactClipTime;
     private float attackRecoveryRate;
@@ -82,6 +84,11 @@ public sealed class Enemy : MonoBehaviour
 
     private void Start()
     {
+        if (currentState == EnemyState.Idle)
+        {
+            spawnWaitEndTime = Time.time + spawnDelayTime;
+        }
+
         if (animator != null)
         {
             animator.Play(animationStates[(int)currentState], 0, 0f);
@@ -113,10 +120,8 @@ public sealed class Enemy : MonoBehaviour
         switch (currentState)
         {
             case EnemyState.Idle:
-                idleElapsedTime += Time.deltaTime;
-                if (idleElapsedTime >= idleDealyTime)
+                if (Time.time >= spawnWaitEndTime)
                 {
-                    idleElapsedTime = 0f;
                     SetState(EnemyState.Move);
                 }
                 break;
@@ -132,7 +137,6 @@ public sealed class Enemy : MonoBehaviour
             case EnemyState.Damage:
                 if (Time.time >= damageEndTime)
                 {
-                    idleElapsedTime = 0f;
                     SetState(EnemyState.Idle);
                 }
                 break;
@@ -227,6 +231,8 @@ public sealed class Enemy : MonoBehaviour
 
     private void SetState(EnemyState state)
     {
+        // 첫 Idle을 벗어난 뒤에는 생성 대기 시간을 다시 적용하지 않는다.
+        spawnWaitEndTime = 0f;
         bool playImmediately = currentState == state || state == EnemyState.Attack || state == EnemyState.Die;
         currentState = state;
         if (animator == null)
