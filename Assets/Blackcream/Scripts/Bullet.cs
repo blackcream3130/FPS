@@ -8,7 +8,8 @@ public sealed class Bullet : MonoBehaviour
     [SerializeField, Min(0.1f)] private float explosionLifetime = 3f;
 
     private bool hasExploded;
-    private int shotDamage;
+    private int explosionDamage;
+    private float knockbackDistance;
 
     private void Awake()
     {
@@ -16,10 +17,10 @@ public sealed class Bullet : MonoBehaviour
         GetComponent<Rigidbody>().linearVelocity = transform.forward * speed;
     }
 
-    public void SetDamage(int damage)
+    public void SetExplosionDamage(int damage, float distance)
     {
-        // 곡사 총알은 발사 시점의 피해량을 명중할 때까지 유지한다.
-        shotDamage = damage;
+        explosionDamage = damage;
+        knockbackDistance = distance;
     }
 
     private void OnCollisionEnter(Collision collision)
@@ -39,21 +40,21 @@ public sealed class Bullet : MonoBehaviour
             hitNormal = contact.normal;
         }
 
+        // 폭발 효과와 넉백에 같은 위치를 사용한다.
+        Vector3 explosionPosition = hitPoint + hitNormal * 0.02f;
         Enemy enemy = collision.collider.GetComponentInParent<Enemy>();
-        if (enemy != null && shotDamage > 0)
+        if (enemy != null && explosionDamage > 0)
         {
-            enemy.TakeHit(shotDamage, hitPoint);
+            enemy.TakeExplosionHit(explosionDamage, explosionPosition, transform.forward, knockbackDistance);
         }
 
         if (explosionPrefab != null)
         {
-            // 효과가 충돌 표면에 묻히지 않도록 표면 바깥에 조금 띄운다.
-            Vector3 position = hitPoint + hitNormal * 0.02f;
             Quaternion rotation = collision.contactCount > 0
                 ? Quaternion.FromToRotation(Vector3.back, hitNormal)
                 : Quaternion.identity;
 
-            ParticleSystem explosion = Instantiate(explosionPrefab, position, rotation);
+            ParticleSystem explosion = Instantiate(explosionPrefab, explosionPosition, rotation);
             explosion.Play(true);
             Destroy(explosion.gameObject, explosionLifetime);
         }

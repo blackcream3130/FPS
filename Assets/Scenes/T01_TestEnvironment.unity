@@ -804,6 +804,8 @@ MonoBehaviour:
   impactLifetime: 2
   normalDamage: 34
   aimedDamage: 50
+  bombDamage: 50
+  bombKnockbackDistance: 1
 --- !u!114 &500308
 MonoBehaviour:
   m_ObjectHideFlags: 0

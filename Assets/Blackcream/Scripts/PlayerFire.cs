@@ -13,6 +13,8 @@ public sealed class PlayerFire : MonoBehaviour
     [SerializeField, Min(0.1f)] private float impactLifetime = 2f;
     [SerializeField, Min(1)] private int normalDamage = 34;
     [SerializeField, Min(1)] private int aimedDamage = 50;
+    [SerializeField, Min(1)] private int bombDamage = 50;
+    [SerializeField, Min(0f)] private float bombKnockbackDistance = 1f;
 
     private Collider[] playerColliders;
     private InputAction rayAction;
@@ -40,7 +42,7 @@ public sealed class PlayerFire : MonoBehaviour
 
         if (isActiveAndEnabled && projectileAction.WasPressedThisFrame())
         {
-            FireProjectile(damage);
+            FireProjectile();
         }
     }
 
@@ -72,10 +74,10 @@ public sealed class PlayerFire : MonoBehaviour
         Destroy(impact.gameObject, impactLifetime);
     }
 
-    private void FireProjectile(int damage)
+    private void FireProjectile()
     {
         Bullet bullet = Instantiate(bulletPrefab, firePosition.position, firePosition.rotation);
-        bullet.SetDamage(damage);
+        bullet.SetExplosionDamage(bombDamage, bombKnockbackDistance);
         Collider bulletCollider = bullet.GetComponent<SphereCollider>();
 
         // 발사한 플레이어의 충돌체만 제외한다.

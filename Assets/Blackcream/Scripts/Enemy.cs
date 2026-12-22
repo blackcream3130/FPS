@@ -96,14 +96,41 @@ public sealed class Enemy : MonoBehaviour
 
     public void TakeHit(int damage, Vector3 hitPoint)
     {
+        // 캡슐 중심에서 머리 높이 이상에 맞으면 남은 체력과 관계없이 처치한다.
+        bool isHeadHit = transform.InverseTransformPoint(hitPoint).y >= headHitHeight;
+        ApplyDamage(isHeadHit ? hp : damage, Vector3.zero);
+    }
+
+    public void TakeExplosionHit(int damage, Vector3 explosionPosition, Vector3 projectileForward, float distance)
+    {
+        Vector3 direction = Vector3.ProjectOnPlane(transform.position - explosionPosition, Vector3.up).normalized;
+        if (direction == Vector3.zero)
+        {
+            // 폭발이 적의 바로 위나 아래에서 일어나면 투척 방향을 기준으로 밀어낸다.
+            direction = Vector3.ProjectOnPlane(projectileForward, Vector3.up).normalized;
+            if (direction == Vector3.zero)
+            {
+                direction = Vector3.forward;
+            }
+        }
+
+        ApplyDamage(damage, direction * distance);
+    }
+
+    private void ApplyDamage(int damage, Vector3 knockback)
+    {
         if (currentState == EnemyState.Die || (gameManager != null && !gameManager.IsPlaying))
         {
             return;
         }
 
-        // 캡슐 중심에서 머리 높이 이상에 맞으면 남은 체력과 관계없이 처치한다.
-        bool isHeadHit = transform.InverseTransformPoint(hitPoint).y >= headHitHeight;
-        hp = isHeadHit ? 0 : Mathf.Max(0, hp - damage);
+        if (knockback != Vector3.zero)
+        {
+            // 벽이나 장애물을 뚫지 않도록 기존 충돌 이동을 사용한다.
+            characterController.Move(knockback);
+        }
+
+        hp = Mathf.Max(0, hp - damage);
         if (hp == 0)
         {
             currentState = EnemyState.Die;
