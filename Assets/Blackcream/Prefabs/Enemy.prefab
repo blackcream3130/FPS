@@ -78,12 +78,14 @@ MonoBehaviour:
   gravity: -20
   attackRange: 2
   attackDelayTime: 1
+  attackWindupTime: 0.55
   attackDamage: 10
   attackExitMargin: 0.5
+  attackHitHalfAngle: 60
   hp: 100
   headHitHeight: 0.6
   damageDelayTime: 0.5
-  attackAnimation: {fileID: -203655887218126122, guid: e2f16569028591b499321a319c0c1a3d, type: 3}
+  attackAnimation: {fileID: -2061910772549006292, guid: e2f16569028591b499321a319c0c1a3d, type: 3}
   damageAnimation: {fileID: 4061839508520268033, guid: e2f16569028591b499321a319c0c1a3d, type: 3}
   deathAnimation: {fileID: -203655887218126122, guid: 9abda472d3d33384883498d7562c4199, type: 3}
 --- !u!1001 &7431581810642815225
@@ -197,10 +199,30 @@ PrefabInstance:
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
-    m_AddedComponents: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: f3deeab3878c4f640b18ae9797475c8a, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 4592964992998504639}
   m_SourcePrefab: {fileID: 100100000, guid: f3deeab3878c4f640b18ae9797475c8a, type: 3}
 --- !u!4 &6965082034337476370 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: -8679921383154817045, guid: f3deeab3878c4f640b18ae9797475c8a, type: 3}
   m_PrefabInstance: {fileID: 7431581810642815225}
   m_PrefabAsset: {fileID: 0}
+--- !u!1 &7774094325781345704 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 919132149155446097, guid: f3deeab3878c4f640b18ae9797475c8a, type: 3}
+  m_PrefabInstance: {fileID: 7431581810642815225}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &4592964992998504639
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7774094325781345704}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6cc4646b636c45e3b486952294a772d3, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::EnemyAttackAnimationEvent

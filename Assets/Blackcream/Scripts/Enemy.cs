@@ -31,8 +31,10 @@ public sealed class Enemy : MonoBehaviour
     [SerializeField] private float gravity = -20f;
     [SerializeField, Min(0f)] private float attackRange = 2f;
     [SerializeField, Min(0.01f)] private float attackDelayTime = 1f;
+    [SerializeField, Min(0.01f)] private float attackWindupTime = 0.55f;
     [SerializeField, Min(1)] private int attackDamage = 10;
     [SerializeField, Min(0.01f)] private float attackExitMargin = 0.5f;
+    [SerializeField, Range(0f, 180f)] private float attackHitHalfAngle = 60f;
     [SerializeField, Min(1)] private int hp = 100;
     [SerializeField] private float headHitHeight = 0.6f;
     [SerializeField, Min(0f)] private float damageDelayTime = 0.5f;
@@ -46,15 +48,30 @@ public sealed class Enemy : MonoBehaviour
     private GameManager gameManager;
     private float idleElapsedTime;
     private float nextAttackTime;
+    private float attackImpactClipTime;
+    private float attackRecoveryRate;
     private float damageEndTime;
     private float verticalSpeed;
     private bool damageReactionPending;
+    private bool attackHitPending;
     private Vector3 pendingKnockback;
 
     private void Awake()
     {
         characterController = GetComponent<CharacterController>();
         animator = GetComponentInChildren<Animator>();
+        if (attackAnimation != null)
+        {
+            foreach (AnimationEvent marker in attackAnimation.events)
+            {
+                if (marker.functionName == nameof(EnemyAttackAnimationEvent.OnAttackHit))
+                {
+                    attackImpactClipTime = marker.time;
+                    break;
+                }
+            }
+        }
+
         if (target == null)
         {
             // 프리팹에서 생성된 적은 씬의 Player를 직접 찾는다.
@@ -317,13 +334,74 @@ public sealed class Enemy : MonoBehaviour
 
     private void Attack()
     {
-        SetCombatAnimationRate(attackRate, attackAnimation, attackDelayTime);
+        Vector3 direction = Vector3.ProjectOnPlane(target.position - transform.position, Vector3.up).normalized;
+        if (direction != Vector3.zero)
+        {
+            // 공격을 시작할 때 방향을 정하고 타격까지 그대로 유지한다.
+            transform.rotation = Quaternion.LookRotation(direction, Vector3.up);
+        }
+
+        attackHitPending = true;
+        SetAttackPlayback();
         SetState(EnemyState.Attack);
         nextAttackTime = Time.time + attackDelayTime;
         Debug.Log("공격", this);
-        if (targetHealth != null)
+    }
+
+    private void SetAttackPlayback()
+    {
+        if (animator == null || attackAnimation == null)
         {
-            targetHealth.TakeDamage(attackDamage);
+            return;
         }
+
+        if (attackImpactClipTime <= 0f || attackImpactClipTime >= attackAnimation.length)
+        {
+            SetCombatAnimationRate(attackRate, attackAnimation, attackDelayTime);
+            return;
+        }
+
+        // 타격 전에는 회피 시간을 확보하고, 이후 팔을 회수하는 자세까지 재생한다.
+        float windup = Mathf.Clamp(attackWindupTime, 0.01f, Mathf.Max(0.01f, attackDelayTime - 0.01f));
+        animator.SetFloat(attackRate, attackImpactClipTime / windup);
+        attackRecoveryRate = (attackAnimation.length - attackImpactClipTime) / Mathf.Max(0.01f, attackDelayTime - windup);
+    }
+
+    public void ResolveAttackHit()
+    {
+        if (currentState != EnemyState.Attack || !attackHitPending)
+        {
+            return;
+        }
+
+        // 한 번의 공격은 타격 순간에 한 번만 판정한다.
+        attackHitPending = false;
+        if (animator != null && attackRecoveryRate > 0f)
+        {
+            animator.SetFloat(attackRate, attackRecoveryRate);
+        }
+
+        if (targetHealth == null || !targetHealth.IsAlive || (gameManager != null && !gameManager.IsPlaying))
+        {
+            return;
+        }
+
+        Vector3 targetPosition = targetHealth.transform.position;
+        Vector3 offset = targetPosition - transform.position;
+        Vector3 horizontalOffset = Vector3.ProjectOnPlane(offset, Vector3.up);
+        if (offset.sqrMagnitude > attackRange * attackRange ||
+            Vector3.Angle(transform.forward, horizontalOffset) > attackHitHalfAngle)
+        {
+            return;
+        }
+
+        if (Physics.Linecast(characterController.bounds.center, targetPosition, out RaycastHit obstruction,
+                Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore) &&
+            obstruction.collider.GetComponentInParent<PlayerHealth>() != targetHealth)
+        {
+            return;
+        }
+
+        targetHealth.TakeDamage(attackDamage);
     }
 }
